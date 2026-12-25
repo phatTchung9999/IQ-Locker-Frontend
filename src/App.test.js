@@ -526,15 +526,18 @@ test('finishes setup and opens the workspace with the saved semester prefilled f
   api.put.mockResolvedValue({ data: saved });
   render(<App />);
   await screen.findByRole('heading', { name: 'Welcome to IQLocker' });
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Get started' })).toBeEnabled());
-  fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Enter my workspace' }));
+  const setup = within(screen.getByRole('main'));
+  const start = setup.getByRole('button', { name: 'Get started' });
+  await waitFor(() => expect(start).toBeEnabled());
+  fireEvent.click(start);
+  fireEvent.click(setup.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(setup.getByRole('button', { name: 'Enter my workspace' }));
   await screen.findByRole('heading', { name: 'Welcome home, Phat.' });
   expect(screen.queryByText('Welcome to IQLocker')).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('link', { name: 'Courses', exact: true }));
+  const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+  fireEvent.click(navigation.getByRole('link', { name: 'Courses', exact: true }));
   await screen.findByRole('heading', { name: 'No courses yet' });
-  fireEvent.click(screen.getByRole('button', { name: /Create course/ }));
+  fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name: /Create course/ }));
   expect(await screen.findByLabelText('Semester (optional)')).toHaveValue('Fall 2026');
 });
 
@@ -564,10 +567,12 @@ test('shows user management in the admin profile menu and opens the management r
   render(<App />);
   await screen.findByRole('heading', { name: 'Welcome home, Phat.' });
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'User management' }));
-  await screen.findByRole('heading', { name: 'User management' });
+  const menu = within(await screen.findByRole('menu'));
+  fireEvent.click(menu.getByRole('menuitem', { name: 'User management' }));
+  const workspace = within(screen.getByRole('main'));
+  await workspace.findByRole('heading', { name: 'User management' });
   expect(window.location.pathname).toBe('/p_chung/user-management');
-  expect(await screen.findByRole('table', { name: 'Users' })).toBeInTheDocument();
+  expect(await workspace.findByRole('table', { name: 'Users' })).toBeInTheDocument();
 });
 test('hides user management for normal accounts and rejects direct UI navigation', async () => {
   await openHome('/p_chung/user-management');

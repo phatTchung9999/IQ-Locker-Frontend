@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { api } from '../../utils/api';
 import Planner from './Planner';
@@ -63,14 +63,14 @@ test('creates a real dated task in the chosen course', async () => {
     </MemoryRouter>,
   );
   fireEvent.click(await screen.findByRole('button', { name: 'Add item' }));
-  fireEvent.change(screen.getByLabelText(/Title/), { target: { value: 'Study' } });
-  fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: '2030-02-02' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save item' }));
-  await waitFor(() =>
-    expect(api.post).toHaveBeenCalledWith(
-      '/api/v1/planner',
-      expect.objectContaining({ courseId: 'c', title: 'Study', date: '2030-02-02' }),
-      expect.anything(),
-    ),
+  const dialog = within(screen.getByRole('dialog'));
+  fireEvent.change(dialog.getByLabelText(/Title/), { target: { value: 'Study' } });
+  fireEvent.change(dialog.getByLabelText(/^Date/), { target: { value: '2030-02-02' } });
+  fireEvent.click(dialog.getByRole('button', { name: 'Save item' }));
+  expect(api.post).toHaveBeenCalledWith(
+    '/api/v1/planner',
+    expect.objectContaining({ courseId: 'c', title: 'Study', date: '2030-02-02' }),
+    expect.anything(),
   );
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });

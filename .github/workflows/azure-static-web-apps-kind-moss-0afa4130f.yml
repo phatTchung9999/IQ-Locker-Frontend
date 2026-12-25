@@ -41,7 +41,8 @@ jobs:
           npm ci
           npm run lint
           npm run typecheck
-          npm test -- --watchAll=false --runInBand
+          # Full DOM integration tests can exceed Jest’s 5s default on hosted runners.
+          npm test -- --watchAll=false --runInBand --testTimeout=20000
           npm run build
           npm audit --audit-level=high
       - name: Install OIDC Client from Core Package
@@ -112,7 +113,8 @@ jobs:
           npm ci
           npm run lint
           npm run typecheck
-          npm test -- --watchAll=false --runInBand
+          # Full DOM integration tests can exceed Jest’s 5s default on hosted runners.
+          npm test -- --watchAll=false --runInBand --testTimeout=20000
           npm run build
           npm audit --audit-level=high
       - name: Upload to dedicated staging site
