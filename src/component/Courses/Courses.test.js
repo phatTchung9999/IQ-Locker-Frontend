@@ -30,7 +30,7 @@ test('creates a course and opens its stable ID route with automatic starter fold
   api.get.mockImplementation((url) => Promise.resolve({ data: url.endsWith('/folders') ? { folders: ['Syllabus', 'Lectures', 'Quizzes', 'Exams'].map((name, index) => ({ id: `folder${index}`, name, parent: null })), breadcrumbs: [] } : url === '/api/v1/courses' ? [] : course }));
   api.post.mockResolvedValue({ data: course });
   open();
-  expect(await screen.findByRole('heading', { name: 'Your courses start here' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'No courses yet' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /Create course/ }));
   const dialog = await screen.findByRole('dialog', { name: 'Create course' });
   expect(within(dialog).queryByText(/Includes Syllabus/)).not.toBeInTheDocument();
@@ -67,7 +67,7 @@ test('retains entered data when saving fails and Cancel leaves the list unchange
   api.get.mockResolvedValue({ data: [] });
   api.post.mockRejectedValue({ response: { data: { message: 'Course could not be saved' } } });
   open();
-  await screen.findByRole('heading', { name: 'Your courses start here' });
+  await screen.findByRole('heading', { name: 'No courses yet' });
   fireEvent.click(screen.getByRole('button', { name: /Create course/ }));
   const dialog = await screen.findByRole('dialog', { name: 'Create course' });
   fireEvent.change(within(dialog).getByLabelText(/Course name/), { target: { value: 'Biology' } });
@@ -83,11 +83,11 @@ test('prevents duplicate submissions while a create request is pending', async (
   let finish;
   api.post.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
   open();
-  await screen.findByRole('heading', { name: 'Your courses start here' });
+  await screen.findByRole('heading', { name: 'No courses yet' });
   fireEvent.click(screen.getByRole('button', { name: /Create course/ }));
   const dialog = await screen.findByRole('dialog', { name: 'Create course' });
   fireEvent.change(within(dialog).getByLabelText(/Course name/), { target: { value: 'Biology' } });
-  const form = within(dialog).getByRole('button', { name: 'Create course' }).closest('form');
+  const form = within(dialog).getByRole('form');
   fireEvent.submit(form);
   fireEvent.submit(form);
   expect(api.post).toHaveBeenCalledTimes(1);
@@ -121,14 +121,14 @@ test('deletes an open empty course and returns to the list', async () => {
   await menu('Delete course');
   const dialog = await screen.findByRole('dialog', { name: 'Delete course?' });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Delete course' }));
-  expect(await screen.findByRole('heading', { name: 'Your courses start here' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'No courses yet' })).toBeInTheDocument();
 });
 
 test('distinguishes a failed list request from empty courses and retries', async () => {
   api.get.mockRejectedValueOnce(new Error('Offline')).mockResolvedValue({ data: [course] });
   open();
   expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t load');
-  expect(screen.queryByText('Your courses start here')).not.toBeInTheDocument();
+  expect(screen.queryByText('No courses yet')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('link', { name: 'Open Biology' })).toBeInTheDocument();
 });

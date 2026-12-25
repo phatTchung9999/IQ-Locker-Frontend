@@ -4,9 +4,9 @@ import { FolderIcon } from './CourseCard';
 
 export default function CourseHeader({ course, folderId, breadcrumbs, basePath, actions }) {
   const root = `${basePath}/courses/${encodeURIComponent(course.id)}`;
-  return <Box sx={{ p: { xs: 2.5, sm: 4 }, display: 'flex', alignItems: 'flex-start', gap: { xs: 1.5, sm: 2.5 }, bgcolor: '#fafbfc' }}>
+  return <Box sx={{ p: { xs: 2, sm: 3 }, display: 'flex', alignItems: 'flex-start', gap: { xs: 1.5, sm: 2.5 }, bgcolor: '#fafbfc' }}>
     <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexShrink: 0 }}><FolderIcon large /></Box>
-    <Box sx={{ minWidth: 0, flex: 1 }}>
+    <Box role="group" aria-label="Course header" sx={{ minWidth: 0, flex: 1 }}>
       <Typography component="h2" sx={{ fontSize: { xs: 22, sm: 28 }, fontWeight: 600, overflowWrap: 'anywhere', letterSpacing: '-.6px' }}>{course.name}</Typography>
       {folderId && <Breadcrumbs aria-label="Folder breadcrumbs" sx={{ mt: 1, '& .MuiBreadcrumbs-ol': { flexWrap: 'wrap' }, '& a, & p': { fontSize: 13, overflowWrap: 'anywhere' } }}>
         <Link component={RouterLink} to={root} color="inherit">{course.name}</Link>

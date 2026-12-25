@@ -19,7 +19,7 @@ test('hides root upload area and uploads a drop to the hovered folder without na
   let finish, config;
   api.post.mockImplementation((url, body, options) => { config = options; return new Promise(resolve => { finish = resolve; }); });
   open();
-  const row = (await screen.findByRole('link', { name: 'Open folder Syllabus' })).closest('li');
+  const row = await screen.findByRole('listitem', { name: 'Syllabus' });
   await waitFor(() => expect(screen.queryByLabelText('Loading documents')).not.toBeInTheDocument());
   expect(screen.queryByRole('button', { name: 'Upload material' })).not.toBeInTheDocument();
   const file = new File(['notes'], 'syllabus.txt', { type: 'text/plain' });
@@ -44,7 +44,7 @@ test('keeps browse uploads inside folders', async () => {
 });
 test('rejects invalid dropped files near their folder without uploading', async () => {
   open();
-  const row = (await screen.findByRole('link', { name: 'Open folder Lectures' })).closest('li');
+  const row = await screen.findByRole('listitem', { name: 'Lectures' });
   fireEvent.dragEnter(row, { dataTransfer: { types: ['text/plain'] } });
   expect(screen.queryByText('Drop to upload into Lectures')).not.toBeInTheDocument();
   fireEvent.drop(row, drag([new File(['image'], 'image.png')]));
@@ -55,7 +55,7 @@ test('rejects invalid dropped files near their folder without uploading', async 
  test('shows a failed upload at its folder and lets the student retry', async () => {
   api.post.mockRejectedValueOnce({ response: { status: 503, data: { message: 'Storage temporarily unavailable' } } }).mockResolvedValue({});
   open();
-  const row = (await screen.findByRole('link', { name: 'Open folder Syllabus' })).closest('li');
+  const row = await screen.findByRole('listitem', { name: 'Syllabus' });
   const file = new File(['notes'], 'notes.txt');
   fireEvent.drop(row, drag([file]));
   expect(await screen.findByRole('alert')).toHaveTextContent('Storage temporarily unavailable');
@@ -69,7 +69,7 @@ test('hides the upload panel below nested folders while keeping folder drop targ
   api.get.mockImplementation((url) => Promise.resolve({ data: url.endsWith('/folders') ? { folders: [{ id: 'week1', name: 'Week 1' }], breadcrumbs: [folders[0]] } : { materials: [], usage } }));
   api.post.mockResolvedValue({});
   open('syllabus');
-  const row = (await screen.findByRole('link', { name: 'Open folder Week 1' })).closest('li');
+  const row = await screen.findByRole('listitem', { name: 'Week 1' });
   await waitFor(() => expect(screen.queryByLabelText('Loading documents')).not.toBeInTheDocument());
   expect(screen.queryByRole('button', { name: 'Upload material' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Browse files' })).not.toBeInTheDocument();

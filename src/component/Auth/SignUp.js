@@ -29,7 +29,7 @@ export default function SignUp() {
                 await api.post('/api/v1/user/signup', form, {
                     headers: {'Content-Type': 'application/json'}
                 });
-                navigate('/')
+                navigate('/signin')
             } catch (error) {
                 const message = error.response?.data?.message;
                 setErrorMessage(
@@ -91,8 +91,7 @@ export default function SignUp() {
                     </Button>
                 </Box>
                 <Typography sx={{ textAlign: 'center', fontSize: 13, color: '#7c8490', mt: 3.5 }}>
-                    Already have an account?{' '}
-                    <Link component={RouterLink} to="/" sx={{ color: '#34475c', fontWeight: 600, textUnderlineOffset: '4px' }}>Sign in</Link>
+                    <Link component={RouterLink} to="/signin" sx={{ color: '#34475c', fontWeight: 600, textUnderlineOffset: '4px' }}>Sign in</Link>
                 </Typography>
             </Paper>
         </Box>

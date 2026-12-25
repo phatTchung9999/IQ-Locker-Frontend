@@ -30,7 +30,7 @@ test('opens nested folders and navigates back through breadcrumbs', async () => 
   fireEvent.click(await screen.findByRole('link', { name: 'Open folder Lectures' }));
   fireEvent.click(await screen.findByRole('link', { name: 'Open folder Week 1' }));
   expect(await screen.findByText('This folder is empty')).toBeInTheDocument();
-  const courseHeader = screen.getByRole('heading', { name: 'Biology' }).parentElement;
+  const courseHeader = screen.getByRole('group', { name: 'Course header' });
   const breadcrumbs = within(courseHeader).getByRole('navigation', { name: 'Folder breadcrumbs' });
   expect(within(breadcrumbs).queryByRole('link', { name: 'Courses' })).not.toBeInTheDocument();
   expect(within(breadcrumbs).getByText('Week 1')).toHaveAttribute('aria-current', 'page');
@@ -51,7 +51,7 @@ test('creates within the current folder, retains failed input, and blocks duplic
   expect(within(dialog).getByLabelText(/Folder name/)).toHaveValue('Week 1');
   let finish;
   api.post.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
-  const form = within(dialog).getByRole('button', { name: 'Create folder' }).closest('form');
+  const form = within(dialog).getByRole('form');
   fireEvent.submit(form); fireEvent.submit(form);
   expect(api.post).toHaveBeenCalledTimes(2);
   expect(api.post).toHaveBeenLastCalledWith(endpoint, { name: 'Week 1', parent: root.id }, expect.any(Object));

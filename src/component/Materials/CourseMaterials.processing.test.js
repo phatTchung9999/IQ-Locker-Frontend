@@ -12,7 +12,7 @@ const onUnauthorized = jest.fn();
 const theme = createTheme({ components: { MuiButtonBase: { defaultProps: { disableRipple: true } } } });
 async function open() {
   const view = render(<ThemeProvider theme={theme}><CourseMaterials courseId="course1" folderId="folder1" onUnauthorized={onUnauthorized} /></ThemeProvider>);
-  await act(async () => {}); return view;
+  await act(async () => { jest.advanceTimersByTime(0); }); return view;
 }
 beforeEach(() => { jest.resetAllMocks(); jest.useFakeTimers(); localStorage.setItem('token', 'token'); Object.defineProperty(document, 'hidden', { configurable: true, value: false }); });
 afterEach(() => { cleanup(); jest.useRealTimers(); delete document.hidden; });
@@ -71,7 +71,7 @@ test('stops polling on failure, keeps the list visible and supports explicit ref
   await act(async () => { jest.advanceTimersByTime(20000); });
   expect(api.get).toHaveBeenCalledTimes(2);
   fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
-  await act(async () => {}); expect(screen.getByText('Text ready')).toBeInTheDocument();
+  await act(async () => { jest.advanceTimersByTime(0); }); expect(screen.getByText('Text ready')).toBeInTheDocument();
 });
 test('aborts an outstanding poll and removes future timers when leaving the folder', async () => {
   let signal;

@@ -1,3 +1,4 @@
+import AcademicDetailsFields from './AcademicDetailsFields';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Avatar, Box, Button, ButtonBase, CircularProgress, IconButton, Paper, Popover, SvgIcon, TextField, Tooltip, Typography } from '@mui/material';
@@ -22,6 +23,7 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
   const dragDepth = useRef(0);
   const [school, setSchool] = useState(user.school ?? '');
   const [major, setMajor] = useState(user.major ?? '');
+  const [graduationYear, setGraduationYear] = useState(user.graduationYear?.toString() || '');
   const [phone, setPhone] = useState(user.phone ?? '');
   const avatarInput = useRef(null);
   const request = useRef(null);
@@ -29,7 +31,7 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
   const normalizedName = `${firstName.trim()} ${lastName.trim()}`.trim().replace(/\s+/g, ' ');
   const normalize = (value) => value.trim().replace(/\s+/g, ' ');
   const changed = normalizedName !== user.fullname || normalize(phone) !== (user.phone ?? '') ||
-    normalize(school) !== (user.school ?? '') || normalize(major) !== (user.major ?? '');
+    normalize(school) !== (user.school ?? '') || normalize(major) !== (user.major ?? '') || graduationYear !== (user.graduationYear?.toString() || '');
   const initials = user.fullname.trim().split(/\s+/).map((part) => Array.from(part)[0]);
   const avatar = `${initials[0]}${initials.length > 1 ? initials[initials.length - 1] : ''}`.toUpperCase();
 
@@ -39,7 +41,8 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
     setPhone(user.phone ?? '');
     setSchool(user.school ?? '');
     setMajor(user.major ?? '');
-  }, [user.fullname, user.phone, user.school, user.major]);
+    setGraduationYear(user.graduationYear?.toString() || '');
+  }, [user.fullname, user.phone, user.school, user.major, user.graduationYear]);
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => () => { if (avatarPreview) URL.revokeObjectURL(avatarPreview); }, [avatarPreview]);
 
@@ -87,6 +90,7 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
     setAvatarError('');
     setSchool(user.school ?? '');
     setMajor(user.major ?? '');
+    setGraduationYear(user.graduationYear?.toString() || '');
     setPhone(user.phone ?? '');
     setError('');
     setSuccess(false);
@@ -105,11 +109,12 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
       setError('Keep your combined name within 100 characters.');
       return;
     }
+    if ((graduationYear || user.graduationYear) && (!/^\d{4}$/.test(graduationYear) || Number(graduationYear) < 2000 || Number(graduationYear) > 2200)) { setError('Enter a valid expected graduation year.'); return; }
     const controller = new AbortController();
     request.current = controller;
     setSaving(true);
     try {
-      const { data } = await api.patch('/api/v1/user/me', { fullname: normalizedName, phone: normalize(phone), school: normalize(school), major: normalize(major) }, {
+      const { data } = await api.patch('/api/v1/user/me', { fullname: normalizedName, phone: normalize(phone), school: normalize(school), major: normalize(major), ...(graduationYear ? { graduationYear: Number(graduationYear) } : {}) }, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, signal: controller.signal,
       });
       if (controller.signal.aborted) return;
@@ -123,7 +128,7 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
       if (controller.signal.aborted) return;
       if ([401, 403].includes(err.response?.status)) {
         onLogout();
-        navigate('/', { replace: true });
+        navigate('/signin', { replace: true });
         return;
       }
       const message = err.response?.data?.message;
@@ -162,12 +167,12 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
     closeAvatarPicker();
   };
 
-  const cardStyle = { border: '1px solid #e2e5e9', borderRadius: '14px', bgcolor: '#fff', p: { xs: 2.5, sm: 3.5 } };
+  const cardStyle = { border: '1px solid #e2e5e9', borderRadius: '14px', bgcolor: '#fff', p: { xs: 2, sm: 3 } };
   const previewChanges = Boolean(avatarPreview || avatarError);
   const avatarFeedback = avatarState.error && <Alert severity="warning" sx={{ my: 2 }} action={<Button disabled={avatarBusy || avatarState.loading} onClick={avatarState.refresh} color="inherit">Reload photo</Button>}>{avatarState.error}</Alert>;
 
-  return <Box sx={{ width: '100%', maxWidth: 1120 }}>
-    <Paper elevation={0} sx={{ ...cardStyle, display: 'flex', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2.5, sm: 4 }, mb: 3, py: { xs: 3.5, sm: 4.5 }, backgroundImage: 'linear-gradient(110deg, #f5f7fa, #fff)' }}>
+  return <Box sx={{ width: '100%', minWidth: 0 }}>
+    <Paper elevation={0} sx={{ ...cardStyle, display: 'flex', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2.5, sm: 4 }, mb: 2.5, py: { xs: 3, sm: 3.5 }, backgroundImage: 'linear-gradient(110deg, #f5f7fa, #fff)' }}>
       <Box sx={{ position: 'relative', flexShrink: 0 }}>
         <ButtonBase type="button" aria-label="Avatar options" aria-haspopup="dialog" aria-expanded={Boolean(avatarAnchor)} aria-controls={avatarAnchor ? 'avatar-picker' : undefined}
           disabled={saving || avatarBusy || !(avatarState.hasAvatar || avatarPreview)} onClick={openAvatar}
@@ -225,31 +230,28 @@ export default function Profile({ user, onUserUpdate, onLogout, avatarState }) {
     </Popover>
     {!avatarAnchor && avatarFeedback}
     {avatarError && !avatarAnchor && <Alert severity="error" sx={{ mb: 3 }}>{avatarError}</Alert>}
-    <Box component="form" onSubmit={save} aria-busy={saving} sx={{ display: 'grid', gap: 3,
+    <Box component="form" aria-label="Edit profile" onSubmit={save} aria-busy={saving} sx={{ display: 'grid', gap: 3,
       '& .MuiOutlinedInput-root': { fontSize: 14, borderRadius: '8px', '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#496788' } },
       '& .MuiInputLabel-root.Mui-focused': { color: '#496788' },
     }}>
       {error && <Alert severity="error">{error}</Alert>}
       {success && <Alert severity="success" role="status">Your profile has been saved.</Alert>}
       <Paper component="section" aria-labelledby="personal-information" elevation={0} sx={cardStyle}>
-        <Typography component="h2" id="personal-information" sx={{ fontSize: 16, fontWeight: 600 }}>Personal information</Typography>
-        <Typography sx={{ fontSize: 12, color: '#8792a0', mt: 1, mb: 3, lineHeight: 1.8 }}>Your name appears across your workspace. Changing it also updates your personal URL.</Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2.5 }}>
+        <Typography component="h2" id="personal-information" sx={{ fontSize: 16, fontWeight: 600, mb: 3 }}>Personal information</Typography>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' }, gap: 2.5 }}>
           <TextField label="First name" name="firstName" value={firstName} required fullWidth disabled={saving}
             autoComplete="given-name" slotProps={{ htmlInput: { maxLength: 100 } }}
             onChange={(event) => { setFirstName(event.target.value); setError(''); setSuccess(false); }} />
           <TextField label="Last name" name="lastName" value={lastName} required fullWidth disabled={saving}
             autoComplete="family-name" slotProps={{ htmlInput: { maxLength: 100 } }}
             onChange={(event) => { setLastName(event.target.value); setError(''); setSuccess(false); }} />
-          <TextField label="Email address" value={user.email} type="email" fullWidth disabled slotProps={{ input: { readOnly: true } }} helperText="Your sign-in email is read-only."
+          <TextField label="Email address" value={user.email} type="email" fullWidth disabled slotProps={{ input: { readOnly: true } }}
             sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#f0f2f4', color: '#788390' }, '& .MuiInputLabel-root': { color: '#8792a0' }, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#e0e4e8' } }} />
           <TextField label="Phone number" name="phone" type="tel" autoComplete="tel" placeholder="Enter your phone number" value={phone} onChange={(event) => { setPhone(event.target.value); setError(''); setSuccess(false); } } disabled={saving} fullWidth slotProps={{ htmlInput: { maxLength: 40 } }} />
-          <TextField label="School name" placeholder="Enter your school or university" value={school} onChange={(event) => { setSchool(event.target.value); setError(''); setSuccess(false); } } disabled={saving} fullWidth slotProps={{ htmlInput: { maxLength: 150 } }} />
-          <TextField label="Major or field of study" placeholder="Enter your major" value={major} onChange={(event) => { setMajor(event.target.value); setError(''); setSuccess(false); } } disabled={saving} fullWidth slotProps={{ htmlInput: { maxLength: 150 } }} />
+          <AcademicDetailsFields schoolLabel="School name" majorLabel="Major or field of study" school={school} major={major} graduationYear={graduationYear} onSchoolChange={value => { setSchool(value); setError(''); setSuccess(false); }} onMajorChange={value => { setMajor(value); setError(''); setSuccess(false); }} onYearChange={value => { setGraduationYear(value); setError(''); setSuccess(false); }} disabled={saving} />
         </Box>
       </Paper>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', pb: 1 }}>
-        <Typography sx={{ fontSize: 11, color: '#8792a0', maxWidth: 440, lineHeight: 1.8 }}>Save your photo separately from your personal information.</Typography>
         <Box sx={{ display: 'flex', gap: 1.5, ml: 'auto' }}>
           <Button type="button" onClick={cancel} disabled={saving || avatarBusy || (!changed && !error && !success && !previewChanges)} sx={{ textTransform: 'none', color: '#697789', px: 2 }}>Cancel</Button>
           <Button type="submit" disabled={saving || !changed} variant="contained" disableElevation sx={{ bgcolor: '#34475c', '&:hover': { bgcolor: '#26394e' }, textTransform: 'none', borderRadius: '8px', px: 2.5, minWidth: 145 }}>

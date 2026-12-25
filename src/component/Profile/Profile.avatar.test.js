@@ -18,7 +18,7 @@ beforeEach(() => {
   let serial = 0;
   URL.createObjectURL = jest.fn(() => `blob:photo-${++serial}`); URL.revokeObjectURL = jest.fn();
   api.get.mockImplementation(async path => {
-    if (path === endpoint) throw { response: { status: 404 } };
+    if (path === endpoint) throw Object.assign(new Error('Missing avatar'), { response: { status: 404 } });
     return { data: [] };
   });
   api.post.mockResolvedValue({ data: { hasAvatar: true } }); api.delete.mockResolvedValue({ status: 204 });

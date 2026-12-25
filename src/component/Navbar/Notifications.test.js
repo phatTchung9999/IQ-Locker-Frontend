@@ -21,7 +21,7 @@ async function open() { fireEvent.click(await screen.findByRole('button', { name
 test('shows unread badge, timestamps and persists a single read without navigating', async () => {
   view(); await open();
   expect(screen.getByText(item.message)).toBeInTheDocument();
-  expect(document.querySelector('time')).toHaveAttribute('datetime', item.createdAt);
+  expect(screen.getByText(new Date(item.createdAt).toLocaleString())).toHaveAttribute('datetime', item.createdAt);
   fireEvent.click(screen.getByRole('button', { name: 'Mark as read', exact: true }));
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Mark as read', exact: true })).not.toBeInTheDocument());
   expect(api.patch).toHaveBeenCalledWith(`/api/v1/notifications/${id}/read`, {}, expect.objectContaining({ headers: { Authorization: 'Bearer test-token' } }));
@@ -48,7 +48,7 @@ test('handles expired authentication', async () => {
 });
 test('polls only while visible and stops after unmount', async () => {
   jest.useFakeTimers(); const { unmount } = view();
-  await act(async () => {});
+  await act(async () => { jest.advanceTimersByTime(0); });
   expect(api.get).toHaveBeenCalledTimes(1);
   await act(async () => { jest.advanceTimersByTime(30000); });
   expect(api.get).toHaveBeenCalledTimes(2);
@@ -57,7 +57,8 @@ test('polls only while visible and stops after unmount', async () => {
   await act(async () => { jest.advanceTimersByTime(60000); });
   expect(api.get).toHaveBeenCalledTimes(2);
   Object.defineProperty(document, 'hidden', { configurable: true, value: false });
-  await act(async () => { fireEvent(document, new Event('visibilitychange')); });
+  fireEvent(document, new Event('visibilitychange'));
+  await act(async () => { jest.advanceTimersByTime(0); });
   expect(api.get).toHaveBeenCalledTimes(3);
   unmount(); await act(async () => { jest.advanceTimersByTime(60000); });
   expect(api.get).toHaveBeenCalledTimes(3);

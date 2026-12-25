@@ -18,7 +18,7 @@ export default function FolderDialog({ folder, deleting, onClose, onSubmit }) {
     finally { locked.current = false; setBusy(false); }
   };
   return <Dialog open fullWidth maxWidth="xs" onClose={() => { if (!locked.current) onClose(); }} aria-labelledby="folder-dialog-title">
-    <Box component="form" onSubmit={submit} aria-busy={busy}>
+    <Box component="form" aria-label="Folder details" onSubmit={submit} aria-busy={busy}>
       <DialogTitle id="folder-dialog-title">{title}</DialogTitle>
       <DialogContent sx={{ display: 'grid', gap: 2.5, pt: '12px !important' }}>
         {error && <Alert severity="error">{error}</Alert>}

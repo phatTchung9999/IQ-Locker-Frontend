@@ -15,7 +15,7 @@ function FolderDropTarget({ folder, children, courseId, onUnauthorized }) {
   const [uploading, setUploading] = useState(false);
   const depth = useRef(0);
   const hasFiles = (event) => Array.from(event.dataTransfer.types || []).includes('Files');
-  return <ListItem disablePadding onDragEnter={(event) => {
+  return <ListItem aria-label={folder.name} disablePadding onDragEnter={(event) => {
     if (!hasFiles(event)) return;
     event.preventDefault(); depth.current += 1; setDragging(true);
   }} onDragOver={(event) => {
@@ -92,7 +92,7 @@ export default function CourseFolders({ course, folderId, basePath, onUnauthoriz
   </IconButton>;
   return <>
     <CourseHeader course={course} folderId={folderId} breadcrumbs={data?.breadcrumbs ?? []} basePath={basePath} actions={courseActions} />
-    <Box onDragOver={(event) => { if (Array.from(event.dataTransfer.types || []).includes('Files')) event.preventDefault(); }} onDrop={(event) => { if (Array.from(event.dataTransfer.types || []).includes('Files')) event.preventDefault(); }} sx={{ p: { xs: 2, sm: 3 }, borderTop: '1px solid #e9edf1' }}>
+    <Box onDragOver={(event) => { if (Array.from(event.dataTransfer.types || []).includes('Files')) event.preventDefault(); }} onDrop={(event) => { if (Array.from(event.dataTransfer.types || []).includes('Files')) event.preventDefault(); }} sx={{ p: { xs: 2, sm: 2.5 }, borderTop: '1px solid #e9edf1' }}>
     {loading ? <Box sx={{ textAlign: 'center', py: 5 }}><CircularProgress size={26} aria-label="Loading folders" /></Box> : error ? <><Alert severity="error">{error}</Alert><Button onClick={() => setReload((n) => n + 1)}>Try again</Button></> : <>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 2 }}>
         {current && <Box sx={{ minWidth: 0, flex: 1, flexBasis: { xs: '100%', sm: 'auto' } }}><Typography component="h2" sx={{ fontSize: 20, fontWeight: 600, overflowWrap: 'anywhere' }}>{current.name}</Typography></Box>}

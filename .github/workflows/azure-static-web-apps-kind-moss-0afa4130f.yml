@@ -1,6 +1,14 @@
 name: Azure Static Web Apps CI/CD
 
 on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Release target
+        type: choice
+        required: true
+        default: verify
+        options: [verify, staging]
   push:
     branches:
       - main
@@ -22,8 +30,22 @@ jobs:
         with:
           submodules: true
           lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+      - name: Verify and build static assets
+        env:
+          CI: 'true'
+          REACT_APP_API_URL: https://iq-backend-d5bjcjehdze7e5gt.eastus2-01.azurewebsites.net
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test -- --watchAll=false --runInBand
+          npm run build
+          npm audit --audit-level=high
       - name: Install OIDC Client from Core Package
-        run: npm install @actions/core@1.6.0 @actions/http-client
+        run: npm install --no-save --package-lock=false @actions/core@1 @actions/http-client
       - name: Get Id Token
         uses: actions/github-script@v6
         id: idtoken
@@ -42,9 +64,10 @@ jobs:
           action: "upload"
           ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
           # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "/" # App source code path
+          app_location: "build"
+          skip_app_build: true
           api_location: "" # Api source code path - optional
-          output_location: "build" # Built app content directory - optional
+          output_location: ""
           github_id_token: ${{ steps.idtoken.outputs.result }}
           ###### End of Repository/Build Configurations ######
 
@@ -58,3 +81,47 @@ jobs:
         uses: Azure/static-web-apps-deploy@v1
         with:
           action: "close"
+
+  staging:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+      - name: Check staging target
+        env:
+          REACT_APP_API_URL: ${{ vars.STAGING_API_ORIGIN }}
+        run: |
+          node <<'JS'
+          const origin = process.env.REACT_APP_API_URL;
+          const url = new URL(origin);
+          if (url.protocol !== 'https:' || url.origin !== origin ||
+              url.hostname.replace(/\.$/, '') === 'iq-backend-d5bjcjehdze7e5gt.eastus2-01.azurewebsites.net')
+            throw Error('An isolated HTTPS staging API origin is required');
+          JS
+      - name: Verify and build staging assets
+        env:
+          CI: 'true'
+          REACT_APP_API_URL: ${{ vars.STAGING_API_ORIGIN }}
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test -- --watchAll=false --runInBand
+          npm run build
+          npm audit --audit-level=high
+      - name: Upload to dedicated staging site
+        if: inputs.target == 'staging'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.STAGING_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: build
+          skip_app_build: true
+          api_location: ''
+          output_location: ''

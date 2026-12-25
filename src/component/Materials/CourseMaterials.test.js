@@ -83,7 +83,7 @@ test('previews text as inert text and uses the authenticated content endpoint', 
   open(); fireEvent.click(await screen.findByRole('button', { name: 'Preview Week 1 Notes' }));
   const dialog = await screen.findByRole('dialog', { name: 'Week 1 Notes' });
   expect(await within(dialog).findByText(text)).toBeInTheDocument();
-  expect(dialog.querySelector('script')).toBeNull();
+  expect(dialog).not.toContainHTML(text);
   expect(api.get).toHaveBeenLastCalledWith('/api/v1/courses/course1/materials/doc1/content', expect.objectContaining({ responseType: 'arraybuffer', headers: { Authorization: 'Bearer token' } }));
 });
 test('renders PDF through the lazy canvas viewer', async () => {
@@ -162,6 +162,6 @@ test('focuses the document linked from a notification after its folder loads', a
     open();
     const preview = await screen.findByRole('button', { name: 'Preview Week 1 Notes' });
     await waitFor(() => expect(preview).toHaveFocus());
-    expect(preview.closest('li')).toHaveAttribute('id', `material-${id}`);
+    expect(screen.getByRole('listitem')).toHaveAttribute('id', `material-${id}`);
   } finally { window.history.replaceState({}, '', previous); }
 });

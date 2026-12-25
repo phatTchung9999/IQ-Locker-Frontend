@@ -1,3 +1,4 @@
+import SemesterDates from './SemesterDates';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, CircularProgress, IconButton, Menu, MenuItem, Paper, SvgIcon, Typography } from '@mui/material';
@@ -11,7 +12,7 @@ const primary = { bgcolor: '#34475c', '&:hover': { bgcolor: '#26394e' }, textTra
 const panel = { border: '1px solid #e2e5e9', borderRadius: '14px', boxShadow: 'none' };
 
 
-export default function Courses({ courseId, folderId, basePath, onUnauthorized }) {
+export default function Courses({ defaultSemester, courseId, folderId, basePath, onUnauthorized }) {
   const [courses, setCourses] = useState([]);
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -94,9 +95,9 @@ export default function Courses({ courseId, folderId, basePath, onUnauthorized }
   const actionButton = (item) => <IconButton aria-label={`Actions for ${item.name}`} aria-haspopup="menu" onClick={(event) => setMenu({ anchor: event.currentTarget, course: item })} sx={{ color: '#8792a0' }}><SvgIcon sx={{ fontSize: 22 }}><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></SvgIcon></IconButton>;
 
   return <Box>
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 3 }}>
-      {courseId ? <Button component={RouterLink} to={coursePath} sx={{ textTransform: 'none', color: '#5e728b', px: 0 }}>← Back to Courses</Button>
-        : <Typography sx={{ fontSize: 12, color: '#8792a0' }}>One folder for every course.</Typography>}
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: courseId ? 'space-between' : 'flex-end', gap: 2, flexWrap: 'wrap', mb: 3 }}>
+      {courseId && <Button component={RouterLink} to={coursePath} sx={{ textTransform: 'none', color: '#5e728b', px: 0 }}>← Back to Courses</Button>}
+      <Button disabled={loading} onClick={() => setDialog({ type: 'semester' })}>Semester dates</Button>
       {!courseId && <Button variant="contained" disableElevation disabled={loading} onClick={() => setDialog({ type: 'create' })} sx={primary}>+ Create course</Button>}
     </Box>
     {notice && <Alert severity="success" role="status" onClose={() => setNotice('')} sx={{ mb: 3 }}>{notice}</Alert>}
@@ -105,15 +106,16 @@ export default function Courses({ courseId, folderId, basePath, onUnauthorized }
       : courseId && course ? <Paper sx={{ ...panel, overflow: 'hidden' }}>
         <CourseFolders course={course} folderId={folderId} basePath={basePath} onUnauthorized={onUnauthorized} courseActions={actionButton(course)} />
       </Paper>
-      : !courses.length ? <Paper sx={{ ...panel, borderStyle: 'dashed', bgcolor: '#fafbfc', textAlign: 'center', py: 8, px: 3 }}><FolderIcon large /><Typography component="h2" sx={{ fontSize: 19, fontWeight: 600, color: '#53647a', mt: 2 }}>Your courses start here</Typography><Typography sx={{ fontSize: 13, color: '#8792a0', mt: 1, lineHeight: 1.8 }}>Create a folder for a course you’re taking.</Typography></Paper>
-      : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 2.5 }}>
+      : !courses.length ? <Paper sx={{ ...panel, borderStyle: 'dashed', bgcolor: '#fafbfc', textAlign: 'center', py: 6, px: 3 }}><FolderIcon large /><Typography component="h2" sx={{ fontSize: 19, fontWeight: 600, color: '#53647a', mt: 2 }}>No courses yet</Typography></Paper>
+      : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' }, gap: 2 }}>
         {courses.map((item) => <CourseCard key={item.id} course={item} basePath={basePath} action={actionButton(item)} />)}
       </Box>}
     <Menu anchorEl={menu?.anchor} open={Boolean(menu)} onClose={() => setMenu(null)}>
       <MenuItem onClick={() => { setDialog({ type: 'edit', course: menu.course }); setMenu(null); }} sx={{ fontSize: 13 }}>Edit course</MenuItem>
       <MenuItem onClick={() => { setDialog({ type: 'delete', course: menu.course }); setMenu(null); }} sx={{ fontSize: 13, color: '#a94a42' }}>Delete course</MenuItem>
     </Menu>
-    {dialog && dialog.type !== 'delete' && <CourseEditor key={dialog.course?.id || 'create'} course={dialog.course} onClose={() => setDialog(null)} onSave={save} />}
+    {dialog && !['delete', 'semester'].includes(dialog.type) && <CourseEditor defaultSemester={defaultSemester} key={dialog.course?.id || 'create'} course={dialog.course} onClose={() => setDialog(null)} onSave={save} />}
+    {dialog?.type === 'semester' && <SemesterDates onUnauthorized={onUnauthorized} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); setNotice('Semester start date saved for all matching courses.'); }} />}
     {dialog?.type === 'delete' && <DeleteCourseDialog course={dialog.course} onClose={() => setDialog(null)} onDelete={remove} />}
   </Box>;
 }

@@ -67,7 +67,6 @@ export default function SignIn({ onSignIn }) {
             <Box component="span" aria-hidden="true" sx={{ width: { xs: 38, md: 44 }, height: { xs: 42, md: 48 }, border: '3px solid #26394e', borderRadius: '7px', display: 'grid', placeItems: 'center', color: '#26394e', fontWeight: 800, fontSize: { xs: 16, md: 19 }, lineHeight: 1, flexShrink: 0 }}>IQ</Box>
             <Typography component="span" aria-hidden="true" sx={{ fontWeight: 800, fontSize: { xs: 30, md: 38 }, lineHeight: 1.2, letterSpacing: '-1.4px', color: '#26394e' }}>Locker</Typography>
           </Box>
-          <Typography sx={{ color: '#68717c', fontSize: 13, mt: 1.5 }}>Store Smart. Analyze Smarter.</Typography>
 
           <Box aria-hidden="true" sx={{
             width: { xs: 'min(48vw, 190px)', md: 'clamp(190px, 18vw, 250px)' }, height: { xs: 245, md: 330 }, mx: 'auto', mt: { xs: 4, md: 5 }, mb: 3,
@@ -81,8 +80,6 @@ export default function SignIn({ onSignIn }) {
               boxShadow: 'inset 8px 0 20px #222a3555, 12px 15px 25px #41495422',
             }}>
               <Box sx={{ position: 'absolute', top: 20, left: 17, right: 17, textAlign: 'left', bgcolor: '#f1f0ec', p: { xs: 1.5, md: 2 }, borderRadius: '3px', transform: 'rotate(-5deg)', boxShadow: '0 4px 9px #0002' }}>
-                <Typography sx={{ fontSize: 8, color: '#8a9198', letterSpacing: 1 }}>THIS SEMESTER</Typography>
-                <Typography sx={{ color: '#444e5c', fontSize: { xs: 12, md: 15 }, fontWeight: 700, mt: 1 }}>Ideas worth keeping.</Typography>
                 {[75, 90, 55].map((width) => <Box key={width} sx={{ height: 3, width: `${width}%`, bgcolor: '#d3d7dc', mt: 1.3 }} />)}
               </Box>
               <Box sx={{ position: 'absolute', bottom: 18, left: 15, right: 15, display: 'flex', alignItems: 'flex-end', gap: '6px', borderBottom: '6px solid #9ca5af', pb: 0.5 }}>
@@ -137,8 +134,7 @@ export default function SignIn({ onSignIn }) {
 
       <Box component="section" aria-labelledby="login-title" sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', px: { xs: 3, md: 5 }, py: { xs: 6, md: 8 }, position: 'relative' }}>
         <Paper elevation={0} sx={{ width: '100%', maxWidth: 400, bgcolor: 'transparent' }}>
-          <Typography component="h2" id="login-title" sx={{ fontSize: { xs: 32, md: 38 }, fontWeight: 700, letterSpacing: '-1.3px' }}>Welcome back.</Typography>
-          <Typography sx={{ color: '#78818c', fontSize: 14, mt: 1, mb: 4 }}>Sign in and open up to what’s next.</Typography>
+          <Typography component="h2" id="login-title" sx={{ fontSize: { xs: 32, md: 38 }, fontWeight: 700, letterSpacing: '-1.3px', mb: 4 }}>Welcome back.</Typography>
           <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5,
             '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: '8px', fontSize: 14, '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#496788' } },
             '& .MuiInputLabel-root.Mui-focused': { color: '#496788' },
@@ -154,7 +150,7 @@ export default function SignIn({ onSignIn }) {
               </Box>
             </Button>
           </Box>
-          <Typography sx={{ textAlign: 'center', fontSize: 13, color: '#7c8490', mt: 3.5 }}>New to IQLocker?{' '}<Link component={RouterLink} to="/signup" sx={{ color: '#34475c', fontWeight: 600, textUnderlineOffset: '4px' }}>Create an account</Link></Typography>
+          <Typography sx={{ textAlign: 'center', fontSize: 13, color: '#7c8490', mt: 3.5 }}><Link component={RouterLink} to="/signup" sx={{ color: '#34475c', fontWeight: 600, textUnderlineOffset: '4px' }}>Create an account</Link></Typography>
         </Paper>
       </Box>
     </Box>

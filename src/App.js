@@ -45,7 +45,7 @@ function App() {
   if (loading) return <Box sx={{ minHeight: '100svh', display: 'grid', placeItems: 'center', bgcolor: '#f4f5f6' }}><CircularProgress aria-label="Opening your locker" sx={{ color: '#34475c' }} /></Box>;
   if (sessionError) return <Box sx={{ minHeight: '100svh', display: 'grid', placeItems: 'center', px: 3 }}>
     <Box sx={{ maxWidth: 440 }}><Alert severity="warning">We couldn’t open your session. Please check your connection and try again.</Alert>
-      <Button onClick={() => restoreSession()} sx={{ mt: 2 }}>Try again</Button><Button onClick={logout} sx={{ mt: 2 }}>Back to sign in</Button>
+      <Button onClick={() => restoreSession()} sx={{ mt: 2 }}>Try again</Button><Button href="/signin" onClick={logout} sx={{ mt: 2 }}>Back to sign in</Button>
     </Box>
   </Box>;
   return <Index user={user} onSignIn={setUser} onLogout={logout} onUserUpdate={setUser} />;

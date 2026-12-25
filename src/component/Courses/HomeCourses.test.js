@@ -1,13 +1,14 @@
 // Avatar API behavior is covered by the dedicated integration tests.
-jest.mock('../../hooks/useAvatar', () => () => ({ url: '', loading: false, busy: false, hasAvatar: false, error: '',
-  refresh: jest.fn(), upload: jest.fn(), remove: jest.fn(), imageError: jest.fn() }));
-// Notifications have their own polling/API tests; keep these course requests isolated.
-jest.mock('../Navbar/Notifications', () => () => null);
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import Home from '../Home/Home';
 import { api } from '../../utils/api';
+jest.mock('../../hooks/useAvatar', () => () => ({ url: '', loading: false, busy: false, hasAvatar: false, error: '',
+  refresh: jest.fn(), upload: jest.fn(), remove: jest.fn(), imageError: jest.fn() }));
+// Notifications have their own polling/API tests; keep these course requests isolated.
+jest.mock('../Navbar/Notifications', () => () => null);
+jest.mock('../Home/Planner', () => ({ usePlanner: () => ({}), PlannerStatus: () => null, Recent: () => null }));
 
 jest.mock('react-router-dom', () => jest.requireActual('react-router'));
 jest.mock('../../utils/api', () => ({ api: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() } }));
@@ -36,7 +37,7 @@ test('distinguishes errors from empty and retries with an authenticated request'
   api.get.mockRejectedValueOnce(new Error('Offline')).mockResolvedValue({ data: [] });
   render(<View />);
   expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t load');
-  expect(screen.queryByText('A place for every course')).not.toBeInTheDocument();
+  expect(screen.queryByText('No courses yet')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('link', { name: 'Create a course' })).toHaveAttribute('href', '/p_chung/courses');
   expect(api.get).toHaveBeenCalledWith('/api/v1/courses', expect.objectContaining({ headers: { Authorization: 'Bearer test-token' } }));
@@ -50,7 +51,7 @@ test('reflects creation, rename, and deletion when returning Home', async () => 
   api.delete.mockImplementation(() => { items = []; return Promise.resolve({ status: 204 }); });
   render(<View />);
   fireEvent.click(await screen.findByRole('link', { name: 'Create a course' }));
-  await screen.findByRole('heading', { name: 'Your courses start here' });
+  await screen.findByRole('heading', { name: 'No courses yet' });
   fireEvent.click(screen.getByRole('button', { name: /Create course/ }));
   let dialog = await screen.findByRole('dialog', { name: 'Create course' });
   fireEvent.change(within(dialog).getByLabelText(/Course name/), { target: { value: 'Biology' } });
@@ -75,7 +76,7 @@ test('reflects creation, rename, and deletion when returning Home', async () => 
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete course' }));
   dialog = await screen.findByRole('dialog', { name: 'Delete course?' });
   fireEvent.click(within(dialog).getByRole('button', { name: 'Delete course' }));
-  await screen.findByRole('heading', { name: 'Your courses start here' });
+  await screen.findByRole('heading', { name: 'No courses yet' });
   fireEvent.click(screen.getByRole('link', { name: 'Home' }));
   expect(await screen.findByRole('link', { name: 'Create a course' })).toBeInTheDocument();
 });
@@ -95,6 +96,5 @@ test('clears folders on account switch and ignores late responses from the previ
 test('uses session expiry handling', async () => {
   api.get.mockRejectedValue({ response: { status: 401 } });
   render(<View />);
-  await screen.findByText('No deadlines to show');
-  expect(logout).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
 });

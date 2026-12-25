@@ -6,10 +6,10 @@ export function courseError(error, fallback) {
   return Array.isArray(message) ? message.join(' ') : typeof message === 'string' ? message : fallback;
 }
 
-export function CourseEditor({ course, onClose, onSave }) {
+export function CourseEditor({ course, onClose, onSave, defaultSemester }) {
   const [name, setName] = useState(course?.name ?? '');
   const [code, setCode] = useState(course?.code ?? '');
-  const [semester, setSemester] = useState(course?.semester ?? '');
+  const [semester, setSemester] = useState(course?.semester ?? defaultSemester ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false);
@@ -33,7 +33,7 @@ export function CourseEditor({ course, onClose, onSave }) {
   };
 
   return <Dialog open onClose={() => { if (!locked.current) onClose(); }} fullWidth maxWidth="xs" aria-labelledby="course-editor-title">
-    <Box component="form" onSubmit={submit} aria-busy={saving} sx={{
+    <Box component="form" aria-label="Course details" onSubmit={submit} aria-busy={saving} sx={{
       '& .MuiOutlinedInput-root': { fontSize: 14, borderRadius: '8px', '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#496788' } },
       '& .MuiInputLabel-root.Mui-focused': { color: '#496788' },
     }}>
@@ -42,7 +42,7 @@ export function CourseEditor({ course, onClose, onSave }) {
         {error && <Alert severity="error">{error}</Alert>}
         <TextField autoFocus label="Course name" value={name} onChange={(event) => setName(event.target.value)} required disabled={saving} fullWidth slotProps={{ htmlInput: { maxLength: 120 } }} />
         <TextField label="Course code (optional)" value={code} onChange={(event) => setCode(event.target.value)} disabled={saving} fullWidth slotProps={{ htmlInput: { maxLength: 40 } }} />
-        <TextField label="Semester (optional)" placeholder="e.g. Fall 2026" value={semester} onChange={(event) => setSemester(event.target.value)} disabled={saving} fullWidth slotProps={{ htmlInput: { maxLength: 80 } }} />
+        <TextField label="Semester (optional)" helperText="Courses with the same semester name share its start date." placeholder="e.g. Fall 2026" value={semester} onChange={(event) => setSemester(event.target.value)} disabled={saving} fullWidth slotProps={{ htmlInput: { maxLength: 80 } }} />
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
         <Button disabled={saving} onClick={onClose} sx={{ color: '#697789', textTransform: 'none' }}>Cancel</Button>

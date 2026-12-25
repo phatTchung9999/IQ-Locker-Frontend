@@ -1,0 +1,18 @@
+{
+  "sources": [
+    {
+      "name": "NCES IPEDS HD2024 institutional directory",
+      "url": "https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip",
+      "sha256": "d98425c123d7c0e872aec6e83960dfb501884818bf17385c340790f3d1f28345"
+    },
+    {
+      "name": "NCES CIP 2020 program taxonomy",
+      "url": "https://nces.ed.gov/ipeds/cipcode/Files/CIPCode2020.csv",
+      "sha256": "6cf0882c1f5beb94981d0a1a72285ab5cf633759f45433fb909afbfb6d6b2657"
+    }
+  ],
+  "retrieved": "2026-11-29",
+  "schools": 5857,
+  "majors": 2228,
+  "scope": "Active IPEDS postsecondary institutions in 50 states and DC; not a complete list of all US schools. CIP six-digit programs are general major suggestions, not school-specific offerings."
+}

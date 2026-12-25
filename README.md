@@ -1,70 +1,52 @@
-# Getting Started with Create React App
+# IQLocker client
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React and Material UI workspace. The planner and study assistant use TypeScript alongside existing JavaScript components. Run npm ci and npm start with Node 24. The local API defaults to http://localhost:3005. Set REACT_APP_API_URL before a build to select a different API. Never include service credentials in browser variables.
 
-## Available Scripts
+- Run npm run lint and npm run typecheck.
+- Run CI=true npm test -- --watchAll=false --runInBand and CI=true npm run build.
+- The optional npm run test:browser smoke check requires disposable loopback services, Chrome and explicit opt-in. See backend/docs/TESTING.md in the companion checkout.
 
-In the project directory, you can run:
+Open Materials to review uploads. Confirm dates and manage work in Upcoming deadlines. Search covers courses, folders, materials, work and source passages. Study assistant saves activities and supports citation-based questions, study suggestions, practice quizzes and note comparison.
 
-### `npm start`
+# Admin user management
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Admin accounts also have Profile menu -> User management at
+`/:handle/user-management`. The backend role from sign-in/session refresh controls
+menu visibility; server admin authorization protects all management requests.
+The page searches users by name/email, paginates results and confirms role changes.
+The current account cannot change its own role through this page. First-admin
+database setup is documented in backend/README.md. No production account is seeded.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+# Academic school and major suggestions
 
-### `npm test`
+Setup and Profile share searchable fields backed by a local, lazy-loaded catalog.
+The catalog is requested only when a school/major dropdown is opened or typed
+into, not when the fields mount. Both fields share the cached request and data.
+Loading failures keep manual entry available; reopening or typing retries.
+Source metadata and SHA-256 hashes are in `src/data/academic-catalog.sources.json`.
+School/major typing stays within IQLocker; no external search API or key is used.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Sources:
 
-### `npm run build`
+- [NCES IPEDS HD2024 directory](https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip):
+  active postsecondary institutions in the 50 states and DC. This is not an
+  exhaustive list of every school, and institutions can change names or close.
+- [NCES CIP 2020 program titles](https://nces.ed.gov/ipeds/cipcode/Files/CIPCode2020.csv):
+  six-digit, non-deleted program titles; not school-specific major offerings.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Download the two public files and rebuild offline with Python's standard library:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```sh
+python3 scripts/build-academic-catalog.py /path/to/HD2024.zip /path/to/CIPCode2020.csv
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Review generated counts and metadata before committing an updated snapshot.
+The script does not run during build/deployment and the original downloads are
+not bundled. Update its retrieval date when refreshing the source snapshot.
+Custom school/major text is allowed for missing entries; Undecided/Undeclared
+is not an accepted major. Expected graduation year is stored separately as a
+number for future planning; it does not establish an exact graduation term.
 
-### `npm run eject`
+## Development tooling
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The start script uses the existing react-scripts development compiler and a loopback webpack-dev-server 6 launcher. The previous launcher passes retired options and cannot run the patched server. HOST, PORT, HTTPS and BROWSER control local startup. Only configure a non-loopback host in a trusted environment. Build and test still use react-scripts. The lockfile overrides the server, SVG loader, URL loader, serializer, JSON writer and WebSocket driver to resolve reported security advisories. Recheck startup, production builds and audit when updating these.

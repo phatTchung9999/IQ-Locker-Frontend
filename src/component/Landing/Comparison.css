@@ -1,0 +1,54 @@
+.locker-comparison {
+  background: #f5f8fc;
+  border-block: 1px solid var(--locker-line);
+  padding-top: clamp(52px, 7vw, 96px);
+  scroll-margin-top: calc(var(--locker-nav-height) + 12px);
+  padding-bottom: clamp(40px, 6vw, 80px);
+}
+.locker-comparison h2 {
+  margin: 0 0 clamp(24px, 4vw, 44px);
+  text-align: center;
+  font-size: clamp(28px, 4vw, 44px);
+  letter-spacing: -.045em;
+}
+.locker-comparison table {
+  width: 100%;
+  min-width: 1000px;
+  table-layout: fixed;
+  border-spacing: 0;
+}
+.locker-comparison-card {
+  overflow-x: auto;
+  scrollbar-color: var(--locker-primary) var(--locker-line);
+  padding: clamp(12px, 2.1vw, 26px);
+  background: #fff;
+  border: 1px solid var(--locker-line);
+  border-radius: clamp(18px, 2.5vw, 30px);
+}
+.locker-comparison-card:focus-visible { outline: 2px solid var(--locker-ink); outline-offset: 3px; }
+.locker-comparison :is(td, th) { padding: 19px clamp(6px, 1.2vw, 14px); text-align: center; line-height: 1.35; }
+.locker-comparison :is(th, td):first-child { width: 25%; text-align: left; }
+.locker-comparison thead th { vertical-align: top; padding-block: 25px; font-size: 17px; }
+.locker-comparison thead th[scope="col"] { white-space: nowrap; overflow-wrap: normal; }
+.locker-comparison tbody th { font-size: 15px; font-weight: 650; }
+.locker-comparison tbody :is(td, th) { border-top: 1px solid var(--locker-line); }
+.locker-comparison td { color: #107659; }
+.locker-comparison svg { vertical-align: middle; }
+.locker-comparison td span { color: var(--locker-muted); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.locker-comparison tr > :nth-child(2) { background: #172640; border-color: #2e405b; color: #64edbd; }
+.locker-comparison thead tr th:nth-child(2) { color: white; border-radius: 16px 16px 0 0; }
+.locker-comparison tr:last-child td:nth-child(2) { border-radius: 0 0 16px 16px; }
+.locker-comparison label {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 8px; font-size: 14px; margin-bottom: 20px;
+}
+.locker-comparison select {
+  font: inherit; color: var(--locker-ink); background: white; padding: 10px;
+  border: 1px solid #8292a5; border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .locker-comparison table { min-width: 304px; }
+  .locker-comparison :is(th, td):first-child { width: 40%; }
+  .locker-comparison :is(td, th) { padding: 17px 6px; overflow-wrap: anywhere; }
+  .locker-comparison thead th, .locker-comparison tbody th { font-size: clamp(13px, 3.5vw, 15px); }
+}
